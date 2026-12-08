@@ -32,6 +32,7 @@ export default defineConfig({
           label: "Guides",
           items: [
             "guides/stream-servers",
+            "guides/feeds",
             "guides/scenes",
             "guides/switching",
             "guides/dashboard",

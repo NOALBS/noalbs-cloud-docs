@@ -62,3 +62,6 @@ combinations it's in.
 
 Your plan sets how many stream servers a switcher can have. After a downgrade, servers over the
 limit keep working; you just can't add more.
+
+If another workspace shares a feed with you, you can also [use its linked stream server for
+switching](/guides/feeds/#use-a-received-feed-for-switching).
