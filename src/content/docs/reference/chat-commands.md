@@ -67,6 +67,16 @@ Without `on` or `off`, these flip the setting.
 | `!noalbs lang <code>` | Admin | The language of the replies. |
 | `!noalbs ignore <name>` | Admin | Ignore a chatter's commands. `!noalbs unignore <name>` undoes it. |
 
+## Aitum Multistream
+
+Only for switchers with [Aitum Multistream](/guides/aitum-multistream/) enabled; silent otherwise.
+Use the full destination name, including spaces. Capitalization doesn't matter.
+
+| Command | Role | |
+| --- | --- | --- |
+| `!aitumstart <name>` | Admin | Start one enabled destination while the main OBS stream is live. |
+| `!aitumstop <name>` | Admin | Stop one destination without stopping the main OBS stream. |
+
 ## BELABOX
 
 Only for switchers with [BELABOX](/guides/belabox/) connected; silent otherwise.
