@@ -38,6 +38,7 @@ export default defineConfig({
             "guides/dashboard",
             "guides/connect",
             "guides/chat-bot",
+            "guides/aitum-multistream",
             "guides/belabox",
             "guides/moblin",
             "guides/workspaces",
