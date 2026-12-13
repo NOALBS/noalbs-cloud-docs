@@ -3,9 +3,13 @@ title: Aitum Multistream
 description: Start and stop Aitum destinations with your main OBS stream, and control them from the dashboard or chat.
 ---
 
-With Aitum Multistream **1.0.9 or newer** installed in OBS, NOALBS can start your chosen
-destinations with your main OBS stream and stop them when it ends. Set up your destinations in
-Aitum Multistream in OBS first.
+With **Aitum Multistream 1.0.9 or newer** or **Aitum Stream Suite** installed in OBS, NOALBS can
+start your chosen destinations with your main OBS stream and stop them when it ends. Set up your
+destinations in your Aitum plugin first. NOALBS detects streaming destinations from either plugin
+and shows them on the same Live card.
+
+Custom FFmpeg outputs in Aitum Stream Suite are not supported: the plugin's WebSocket API does
+not let NOALBS distinguish them from recordings.
 
 ## Turn it on
 
@@ -39,9 +43,9 @@ or turn them off on the switcher's **Chat & commands** page. See [Chat commands]
 
 ## OBS confirmation dialogs
 
-NOALBS stops horizontal destinations and named Vertical Canvas outputs directly, without opening
-the OBS stop confirmation popup. Older Vertical Canvas versions without named destinations may
-still ask for confirmation on an individual stop.
+NOALBS stops Stream Suite destinations, standalone horizontal destinations, and named Vertical
+Canvas outputs directly, without opening the OBS stop confirmation popup. Older Vertical Canvas
+versions without named destinations may still ask for confirmation on an individual stop.
 
 Starting can still ask in OBS if **Show confirmation dialog when starting streams** is on. If
 the card or bot says it's waiting for confirmation, confirm the start in OBS. To skip the prompt
