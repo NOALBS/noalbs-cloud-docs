@@ -65,6 +65,8 @@ Without `on` or `off`, these flip the setting.
 | `!noalbs version` | Admin | Which version is running. |
 | `!noalbs prefix <new>` | Admin | Change the prefix (1 to 3 characters). |
 | `!noalbs lang <code>` | Admin | The language of the replies. |
+| `!noalbs start` | Admin | Turn automatic scene switching on. To start the OBS stream, use `!start`. |
+| `!noalbs stop` | Admin | Turn automatic scene switching off. To stop the OBS stream, use `!stop`. |
 | `!noalbs ignore <name>` | Admin | Ignore a chatter's commands. `!noalbs unignore <name>` undoes it. |
 
 ## Aitum Multistream
