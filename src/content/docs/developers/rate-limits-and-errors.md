@@ -10,12 +10,13 @@ endpoint:
 
 | Surface | Bucket | Limit |
 | --- | --- | --- |
-| `/api/v1/*` (bearer requests) | Per OAuth2 grant | **120 requests / minute** (burst 120, refills 1 token every 500 ms) |
+| `/api/v1/*` (valid bearer requests) | Per OAuth2 grant | **120 requests / minute** (burst 120, refills 1 token every 500 ms) |
+| `/api/v1/*` (unknown or malformed bearer token) | Per client IP | Checked against a per-IP request budget before any grant budget applies; returns `429` with `Retry-After` (no `X-RateLimit-*` grant headers) |
 | `POST /api/oauth/token` | Per `client_id` + client IP | **60 requests / minute** (burst 60, refills 1 token every 1 s) |
 
 ### Rate limit headers
 
-Every bearer response under `/api/v1/*` includes:
+Every bearer response for a valid grant under `/api/v1/*` includes:
 
 | Header | Meaning |
 | --- | --- |
@@ -52,7 +53,7 @@ Follows RFC 6749:
 | `400` | `invalid_request` | Missing required parameter, malformed form/JSON body, or both Basic and body client credentials sent at once. |
 | `400` / `401` | `invalid_client` | Unknown `client_id`, wrong `client_secret`, `client_secret` sent for a public client, or disabled app. Returns `401` with `WWW-Authenticate: Basic realm="OAuth"` when HTTP Basic auth was used; `400` otherwise. |
 | `400` | `invalid_grant` | Authorization code expired (> 60 s), already used, mismatched `redirect_uri` or PKCE `code_verifier`; or refresh token expired/revoked/reused after rotation; or authorizing user lost access. |
-| `400` | `invalid_scope` | Unknown scope name, or refresh requested a scope not in the original grant. |
+| `400` | `invalid_scope` | Unknown scope name, or `scope` on a refresh request did not match the grant's exact scopes (narrower or broader). |
 | `400` | `unsupported_grant_type` | `grant_type` is not `authorization_code` or `refresh_token`. |
 | `401` | `invalid_token` | On `/api/oauth/validate`: missing, malformed, expired, or revoked bearer token, disabled app, or no effective scopes left. Includes `WWW-Authenticate: Bearer error="invalid_token"`. |
 | `429` | `temporarily_unavailable` | Token endpoint rate limit exceeded. Wait `Retry-After` seconds before retrying. |
@@ -78,7 +79,7 @@ Returns `ErrorBody`:
 | `403` | `admins_only_apps` | Workspace has "Only admins can connect apps" enabled and the authorizing user is an operator. |
 | `403` | `workspace_suspended` | Workspace is suspended; control and management actions are blocked. |
 | `403` | `forbidden` | The authorizing user's current workspace role no longer permits this action. |
-| `429` | `rate_limited` | Per-grant rate limit exceeded. Check `Retry-After` and `X-RateLimit-Reset`. |
+| `429` | `rate_limited` | Per-grant rate limit (or per-IP limit for unknown/malformed bearer tokens) exceeded. Check `Retry-After` and, for valid grants, `X-RateLimit-Reset`. |
 
 ## `WWW-Authenticate` values on `/api/v1/*`
 

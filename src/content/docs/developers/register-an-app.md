@@ -27,7 +27,7 @@ continue to work until they expire or are refreshed with the new secret.
 | **Description** | No | Up to 500 characters. Shown to users on the consent screen. |
 | **Website URL** | No | Valid `https://` URL, up to 500 characters, no credentials (`@`) or whitespace. |
 | **Privacy policy URL** | No | Valid `https://` URL, up to 500 characters, no credentials (`@`) or whitespace. |
-| **Contact email** | No | Valid email address, up to 320 characters. |
+| **Contact email** | No | Valid email address up to 320 characters (no whitespace, control characters, leading/trailing or consecutive dots in the local part, or invalid domain labels). |
 | **Redirect URIs** | Yes (at least one) | See rules below. |
 | **Developer terms** | Yes | You must accept the [Developer Terms](https://noalbs.com/developer-terms) when registering an app. |
 

@@ -71,11 +71,12 @@ Persist the new `refresh_token` immediately. If an old rotated refresh token is 
 NOALBS Cloud treats it as token theft, **revokes the entire grant**, and returns `invalid_grant`.
 :::
 
-### Narrowing scopes on refresh
+### `scope` parameter on refresh
 
-You can pass an optional space-separated `scope` parameter on a refresh request to ask for a subset
-of the scopes originally granted. Requesting a scope that was not in the original grant fails with
-`400 Bad Request` (`invalid_scope`).
+Omit `scope` on a refresh request to receive a new access token with the grant's scopes. If you do
+send `scope`, it must match the grant's scopes exactly — per-token scope narrowing is not
+supported, and requesting either a narrower or broader scope set fails with `400 Bad Request`
+(`invalid_scope`).
 
 ### Refresh token expiry
 
@@ -154,4 +155,5 @@ following happen:
 - For a suspended workspace, read endpoints still work as they do for members, while control and
   management endpoints return `403 Forbidden` (`workspace_suspended`).
 
-Revoked grants remain visible in the dashboard as history and are purged after 12 months.
+Revoked grants remain visible in the dashboard as history and are purged after 12 months (if you no
+longer have access to the workspace, it appears as `Former workspace`).

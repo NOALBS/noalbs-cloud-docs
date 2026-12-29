@@ -30,9 +30,10 @@ Without `secrets:read`:
 
 - Endpoints that exist solely to return secrets (`GET .../streams/{stream_id}/raw` and
   `GET .../moblin/connection`) return `403 Forbidden` with `code: "insufficient_scope"`.
-- Endpoints that include optional sensitive fields (such as stream server stats URLs/credentials
-  and BELABOX network details) still succeed if you hold their primary scope, but omit or redact
-  those fields.
+- Endpoints that include sensitive fields still succeed if you hold their primary scope, with
+  protected fields stripped: stream server stats URLs and stored credentials are returned as `null`,
+  and BELABOX network detail fields (`wifi`, `modems`, `relay_servers`, `relay_accounts`) are
+  omitted from the response.
 
 ### What no scope can ever reach
 
