@@ -1,0 +1,37 @@
+#!/usr/bin/env node
+// Refreshes src/schemas/openapi-v1.json from a running NOALBS Cloud API instance
+// (default: https://noalbs.com/api/v1/openapi.json) or a local file path.
+//
+// Usage:
+//   pnpm openapi:sync
+//   pnpm openapi:sync -- https://noalbs.com/api/v1/openapi.json
+//   pnpm openapi:sync -- /path/to/v1-openapi.json
+
+import { readFile, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
+
+const DEFAULT_SOURCE = "https://noalbs.com/api/v1/openapi.json";
+const TARGET = resolve(import.meta.dirname, "../src/schemas/openapi-v1.json");
+
+const source = process.argv[2] && process.argv[2] !== "--" ? process.argv[2] : (process.argv[3] ?? DEFAULT_SOURCE);
+
+let raw;
+if (/^https?:\/\//.test(source)) {
+  const response = await fetch(source, { headers: { Accept: "application/json" } });
+  if (!response.ok) {
+    console.error(`Failed to fetch ${source}: ${response.status} ${response.statusText}`);
+    process.exit(1);
+  }
+  raw = await response.text();
+} else {
+  raw = await readFile(resolve(source), "utf8");
+}
+
+const parsed = JSON.parse(raw);
+if (!parsed.openapi || !parsed.paths) {
+  console.error(`Source ${source} does not look like an OpenAPI document`);
+  process.exit(1);
+}
+
+await writeFile(TARGET, `${JSON.stringify(parsed, null, 2)}\n`, "utf8");
+console.log(`Updated ${TARGET} (${Object.keys(parsed.paths).length} paths)`);

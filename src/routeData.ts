@@ -8,7 +8,9 @@ export const onRequest = defineRouteMiddleware((context) => {
   if (entry.id === "404") return;
 
   // The home page's id is "" here but "index" in the collection the images are made from.
-  const image = new URL(`/og/${entry.id || "index"}.png`, context.site).href;
+  // Generated OpenAPI pages aren't in the docs collection, so they share the Developers overview image.
+  const ogId = entry.id.startsWith("developers/api") ? "developers/overview" : entry.id || "index";
+  const image = new URL(`/og/${ogId}.png`, context.site).href;
 
   head.push(
     { tag: "meta", attrs: { property: "og:image", content: image } },
