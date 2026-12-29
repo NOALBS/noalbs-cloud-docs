@@ -153,7 +153,7 @@ async function watchSwitcher() {
       }
     }
 
-    // Stream closed (e.g. 4-hour access token expired): refresh and reconnect.
+    // Stream closed (e.g. server restart or revoked access): refresh and reconnect.
     accessToken = null;
   }
 }

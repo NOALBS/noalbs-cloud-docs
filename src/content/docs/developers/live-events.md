@@ -77,13 +77,17 @@ curl -N https://noalbs.com/api/v1/workspaces/$WORKSPACE_ID/switchers/$SWITCHER_I
 
 ## Stream termination and reconnection
 
-The server actively monitors OAuth2 access while an SSE connection is open and **closes the stream**
-as soon as:
+Opening a stream needs a valid access token. Once open, the stream **stays open after that access
+token expires**, so there is no need to reconnect every 4 hours.
 
-- The access token reaches its 4-hour expiry.
-- The grant is revoked or the app is disabled.
+The server keeps checking OAuth2 access while the connection is open and **closes the stream**
+within about 10 seconds when:
+
+- The grant is revoked, or the app revokes the token or its refresh token.
+- The app is disabled.
 - The authorizing user loses access to the workspace or switcher.
 
-When the stream closes (`done === true`), refresh your access token via `/api/oauth/token` and
-reconnect with exponential backoff. If the refresh fails with `invalid_grant`, stop reconnecting
-and prompt the user to re-authorize.
+Streams also close on network errors and server restarts. When the stream closes
+(`done === true`), reconnect with exponential backoff, refreshing your access token via
+`/api/oauth/token` first if it has expired. If the refresh fails with `invalid_grant`, stop
+reconnecting and prompt the user to re-authorize.
