@@ -48,7 +48,7 @@ NOALBS Cloud only stores SHA-256 hashes of secrets, codes, and tokens.
 | `noalbs_app_` | OAuth2 `client_id` (public) |
 | `noalbs_cs_` | Confidential client secret (secret) |
 | `noalbs_ac_` | Authorization code (single-use, 60 s) |
-| `noalbs_at_` | Access token (1 hour) |
+| `noalbs_at_` | Access token (4 hours) |
 | `noalbs_rt_` | Refresh token (expires after 90 days unused) |
 
 ## Where to go next

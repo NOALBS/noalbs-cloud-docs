@@ -3,7 +3,7 @@ title: Refreshing, validating, and revoking
 description: Renew access tokens, handle public-client rotation, inspect active grants, and revoke tokens.
 ---
 
-Access tokens expire after **1 hour** (`expires_in: 3600`). Use the refresh token returned by
+Access tokens expire after **4 hours** (`expires_in: 14400`). Use the refresh token returned by
 `/api/oauth/token` to obtain a new access token without sending the user through the consent screen
 again.
 
@@ -30,7 +30,7 @@ Response (`200 OK`):
 {
   "access_token": "noalbs_at_...",
   "token_type": "Bearer",
-  "expires_in": 3600,
+  "expires_in": 14400,
   "scope": "switchers:read"
 }
 ```
@@ -59,7 +59,7 @@ Response (`200 OK`):
 {
   "access_token": "noalbs_at_...",
   "token_type": "Bearer",
-  "expires_in": 3600,
+  "expires_in": 14400,
   "refresh_token": "noalbs_rt_new...",
   "scope": "switchers:read"
 }
@@ -143,7 +143,7 @@ unknown.
 
 ## When access ends
 
-An access token stops working immediately — without waiting for its 1-hour expiry — if any of the
+An access token stops working immediately — without waiting for its 4-hour expiry — if any of the
 following happen:
 
 - The user or a workspace admin revokes the grant (or the app calls `/api/oauth/revoke`).

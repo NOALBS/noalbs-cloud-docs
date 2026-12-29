@@ -128,7 +128,7 @@ Response (`200 OK`):
 {
   "access_token": "noalbs_at_...",
   "token_type": "Bearer",
-  "expires_in": 3600,
+  "expires_in": 14400,
   "refresh_token": "noalbs_rt_...",
   "scope": "workspace:read switchers:read"
 }

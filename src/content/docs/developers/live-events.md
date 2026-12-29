@@ -80,7 +80,7 @@ curl -N https://noalbs.com/api/v1/workspaces/$WORKSPACE_ID/switchers/$SWITCHER_I
 The server actively monitors OAuth2 access while an SSE connection is open and **closes the stream**
 as soon as:
 
-- The access token reaches its 1-hour expiry.
+- The access token reaches its 4-hour expiry.
 - The grant is revoked or the app is disabled.
 - The authorizing user loses access to the workspace or switcher.
 
