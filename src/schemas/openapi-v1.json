@@ -7193,7 +7193,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Server-sent events with JSON in each data field. See x-sse-events for payload schemas. The stream closes when OAuth access ends. Opening or reconnecting costs one request from the grant budget; events and keepalives do not count.",
+            "description": "Server-sent events with JSON in each data field. See x-sse-events for payload schemas. The stream stays open after the access token expires and closes when the grant is revoked, the app is disabled, or the user loses access to the switcher. Opening or reconnecting costs one request from the grant budget; events and keepalives do not count.",
             "headers": {
               "X-RateLimit-Limit": {
                 "schema": {
@@ -10449,7 +10449,7 @@
         ],
         "responses": {
           "200": {
-            "description": "Server-sent events with JSON in each data field. See x-sse-events for payload schemas. The stream closes when OAuth access ends. Opening or reconnecting costs one request from the grant budget; events and keepalives do not count.",
+            "description": "Server-sent events with JSON in each data field. See x-sse-events for payload schemas. The stream stays open after the access token expires and closes when the grant is revoked, the app is disabled, or the user loses access to the switcher. Opening or reconnecting costs one request from the grant budget; events and keepalives do not count.",
             "headers": {
               "X-RateLimit-Limit": {
                 "schema": {
