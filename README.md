@@ -41,12 +41,16 @@ throwaway NOALBS Cloud with made-up data: retake them when a page's look changes
 ## Refreshing the OpenAPI reference
 
 The generated API reference under `/developers/api/` reads `src/schemas/openapi-v1.json`. Refresh
-it from a live NOALBS Cloud instance or a local JSON file:
+it from a live NOALBS Cloud instance, or offline from a `NOALBS/noalbs-cloud` checkout using
+`cargo run -p api -- --openapi-v1`:
 
 ```sh
 pnpm openapi:sync                                            # https://noalbs.com/api/v1/openapi.json
 pnpm openapi:sync -- http://localhost:3000/v1/openapi.json   # local API service
-pnpm openapi:sync -- /path/to/v1-openapi.json                # local file
+
+# Offline from a NOALBS/noalbs-cloud checkout:
+SQLX_OFFLINE=true cargo run -p api -- --openapi-v1 > /tmp/v1-openapi.json
+pnpm openapi:sync -- /tmp/v1-openapi.json
 ```
 
 ## License

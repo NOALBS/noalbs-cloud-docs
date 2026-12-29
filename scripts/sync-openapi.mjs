@@ -6,6 +6,10 @@
 //   pnpm openapi:sync
 //   pnpm openapi:sync -- https://noalbs.com/api/v1/openapi.json
 //   pnpm openapi:sync -- /path/to/v1-openapi.json
+//
+// To generate a local file offline from a NOALBS/noalbs-cloud checkout:
+//   SQLX_OFFLINE=true cargo run -p api -- --openapi-v1 > /tmp/v1-openapi.json
+//   pnpm openapi:sync -- /tmp/v1-openapi.json
 
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
