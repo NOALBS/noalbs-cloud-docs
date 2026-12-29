@@ -2,13 +2,32 @@
 import starlight from "@astrojs/starlight";
 import { defineConfig } from "astro/config";
 import starlightImageZoom from "starlight-image-zoom";
+import starlightOpenAPI, { createOpenAPISidebarGroup } from "starlight-openapi";
+
+const apiSidebarGroup = createOpenAPISidebarGroup();
 
 // https://astro.build/config
 export default defineConfig({
   site: "https://docs.noalbs.com",
   integrations: [
     starlight({
-      plugins: [starlightImageZoom()],
+      plugins: [
+        starlightImageZoom(),
+        starlightOpenAPI([
+          {
+            base: "developers/api",
+            schema: "./src/schemas/openapi-v1.json",
+            sidebar: {
+              label: "API reference",
+              collapsed: true,
+              group: apiSidebarGroup,
+              operations: {
+                badges: true,
+              },
+            },
+          },
+        ]),
+      ],
       routeMiddleware: "./src/routeData.ts",
       title: "NOALBS Cloud",
       description:
@@ -51,6 +70,20 @@ export default defineConfig({
             "reference/chat-commands",
             "reference/stream-server-kinds",
             "reference/add-server-links",
+          ],
+        },
+        {
+          label: "Developers",
+          items: [
+            "developers/overview",
+            "developers/register-an-app",
+            "developers/getting-tokens",
+            "developers/tokens",
+            "developers/scopes",
+            "developers/live-events",
+            "developers/rate-limits-and-errors",
+            "developers/status-page-quickstart",
+            apiSidebarGroup,
           ],
         },
         {

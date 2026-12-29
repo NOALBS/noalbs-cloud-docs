@@ -28,6 +28,7 @@ The docs describe what the code does, so most pages follow a part of the
 | BELABOX, Moblin | `web/dashboard/src/components/{belabox,moblin}-settings.tsx`, `components/live/` |
 | Connect | `connect/` (core, `app/ui/src/main.tsx`), `web/dashboard/src/components/connect-settings.tsx`, `web/dashboard/src/lib/connect-download.ts`, `.github/workflows/connect-release.yml` |
 | Add to NOALBS Cloud links | `web/dashboard/src/lib/add-server.ts` |
+| Developers & API reference | `services/api/src/routes/oauth/`, `services/api/src/routes/v1.rs`, `services/api/src/permissions.rs`, `services/api/src/rate_limit.rs`, `crates/common/src/tokens.rs`, `crates/db/src/oauth.rs` |
 | Self-hosting | `deploy/README.md` (which stays the full reference; link to it rather than copy settings) |
 | Architecture | the services, `crates/live` (NATS subjects and stores), `services/obs-link/src/app.rs` (how the browser source connects) |
 
@@ -36,6 +37,21 @@ Use the dashboard's own words for buttons and settings, in **bold**.
 The dashboard screenshots in `src/assets/screenshots/` are made by a script that runs a
 throwaway NOALBS Cloud with made-up data: retake them when a page's look changes. See
 [`scripts/screenshots/README.md`](scripts/screenshots/README.md).
+
+## Refreshing the OpenAPI reference
+
+The generated API reference under `/developers/api/` reads `src/schemas/openapi-v1.json`. Refresh
+it from a live NOALBS Cloud instance, or offline from a `NOALBS/noalbs-cloud` checkout using
+`cargo run -p api -- --openapi-v1`:
+
+```sh
+pnpm openapi:sync                                            # https://noalbs.com/api/v1/openapi.json
+pnpm openapi:sync -- http://localhost:3000/v1/openapi.json   # local API service
+
+# Offline from a NOALBS/noalbs-cloud checkout:
+SQLX_OFFLINE=true cargo run -p api -- --openapi-v1 > /tmp/v1-openapi.json
+pnpm openapi:sync -- /tmp/v1-openapi.json
+```
 
 ## License
 

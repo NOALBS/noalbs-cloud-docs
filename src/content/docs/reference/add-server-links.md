@@ -28,3 +28,6 @@ Settings the kind doesn't use are ignored, and values are cut at 256 characters.
 
 The **link builder** at [noalbs.com/integrate-stream-server](https://noalbs.com/integrate-stream-server)
 makes one for you.
+
+For deeper integrations that read live status or manage switchers directly, see the
+[Developer API](/developers/overview/).

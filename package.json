@@ -10,6 +10,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
+    "openapi:sync": "node scripts/sync-openapi.mjs",
     "screenshots": "node scripts/screenshots/run.mjs"
   },
   "dependencies": {
@@ -18,7 +19,8 @@
     "astro-og-canvas": "^0.13.2",
     "canvaskit-wasm": "^0.42.0",
     "sharp": "^0.35.3",
-    "starlight-image-zoom": "^0.16.2"
+    "starlight-image-zoom": "^0.16.2",
+    "starlight-openapi": "^0.27.3"
   },
   "devDependencies": {
     "playwright-core": "^1.64.1",

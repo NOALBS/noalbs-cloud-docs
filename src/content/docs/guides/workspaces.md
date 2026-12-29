@@ -55,6 +55,13 @@ In an emergency (say your switcher misbehaves on stream and you can't be reached
 **emergency access** for one hour, with a written reason. Owners and admins see a banner about it
 and the reason in the log.
 
+## Connected apps
+
+Members can authorize external OAuth2 apps to read or control switchers in a workspace. An app's
+access is always capped by the authorizing member's current role, and owners or admins can turn on
+**Only admins can connect apps** in workspace settings to block operator grants. See the
+[Developer docs](/developers/scopes/) for scopes and permissions.
+
 ## Managed workspaces
 
 Some streaming services and agencies run NOALBS Cloud for their customers. If your workspace is
