@@ -135,11 +135,15 @@ async function watchSwitcher() {
         if (data.length === 0) continue;
 
         const payload = JSON.parse(data.join("\n"));
-        if (event === "status" && payload) {
-          console.log(
-            `[status] state=${payload.state} obs=${payload.obs_connected} ` +
-              `streaming=${payload.streaming} scene=${payload.current_scene?.name ?? "none"}`
-          );
+        if (event === "status") {
+          if (payload === null) {
+            console.log("[status] no status reported (disconnected)");
+          } else {
+            console.log(
+              `[status] state=${payload.state} obs=${payload.obs_connected} ` +
+                `streaming=${payload.streaming} scene=${payload.current_scene?.name ?? "none"}`
+            );
+          }
         } else if (event === "stats") {
           const summary = payload.servers
             .map((s) => `${s.server_id.slice(0, 8)}:${s.bitrate}kbps(${s.state})`)
