@@ -14,8 +14,15 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
-const DEFAULT_SOURCE = "https://noalbs.com/api/v1/openapi.json";
+const PUBLIC_ORIGIN = "https://noalbs.com";
+const DEFAULT_SOURCE = `${PUBLIC_ORIGIN}/api/v1/openapi.json`;
 const TARGET = resolve(import.meta.dirname, "../src/schemas/openapi-v1.json");
+
+function normalizePublicUrl(value) {
+  if (typeof value !== "string" || value.length === 0) return value;
+  const parsedUrl = new URL(value, PUBLIC_ORIGIN);
+  return `${PUBLIC_ORIGIN}${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+}
 
 const source = process.argv[2] && process.argv[2] !== "--" ? process.argv[2] : (process.argv[3] ?? DEFAULT_SOURCE);
 
@@ -35,6 +42,20 @@ const parsed = JSON.parse(raw);
 if (!parsed.openapi || !parsed.paths) {
   console.error(`Source ${source} does not look like an OpenAPI document`);
   process.exit(1);
+}
+
+if (Array.isArray(parsed.servers)) {
+  for (const server of parsed.servers) {
+    if (server?.url) server.url = normalizePublicUrl(server.url);
+  }
+}
+
+for (const scheme of Object.values(parsed.components?.securitySchemes ?? {})) {
+  for (const flow of Object.values(scheme?.flows ?? {})) {
+    for (const key of ["authorizationUrl", "tokenUrl", "refreshUrl"]) {
+      if (flow?.[key]) flow[key] = normalizePublicUrl(flow[key]);
+    }
+  }
 }
 
 await writeFile(TARGET, `${JSON.stringify(parsed, null, 2)}\n`, "utf8");
