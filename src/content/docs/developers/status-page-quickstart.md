@@ -17,7 +17,7 @@ In NOALBS Cloud, register a **Confidential** app (for a backend status service) 
 
 - Name: e.g. `Stream Status Monitor`
 - Redirect URI: `https://status.example.com/oauth/callback` (or `http://127.0.0.1/callback` for a CLI)
-- Accept the [Terms of Service](https://noalbs.com/terms).
+- Accept the [Developer Terms](https://noalbs.com/developer-terms).
 
 Note your `client_id` (`noalbs_app_...`) and, for a confidential app, `client_secret`
 (`noalbs_cs_...`).

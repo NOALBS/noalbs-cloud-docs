@@ -29,7 +29,7 @@ continue to work until they expire or are refreshed with the new secret.
 | **Privacy policy URL** | No | Valid `https://` URL, up to 500 characters, no credentials (`@`) or whitespace. |
 | **Contact email** | No | Valid email address, up to 320 characters. |
 | **Redirect URIs** | Yes (at least one) | See rules below. |
-| **Developer terms** | Yes | You must accept the [Terms of Service](https://noalbs.com/terms) when registering an app. |
+| **Developer terms** | Yes | You must accept the [Developer Terms](https://noalbs.com/developer-terms) when registering an app. |
 
 ## Redirect URI rules
 
@@ -56,5 +56,5 @@ Only `http://127.0.0.1` is accepted for HTTP loopback redirects. `http://localho
 ## App status and moderation
 
 If NOALBS staff disable an app (for example for abuse or violating the
-[Terms of Service](https://noalbs.com/terms)), all new authorizations, token exchanges, and active
+[Developer Terms](https://noalbs.com/developer-terms)), all new authorizations, token exchanges, and active
 bearer requests for that app fail immediately.

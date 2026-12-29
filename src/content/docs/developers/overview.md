@@ -65,6 +65,6 @@ NOALBS Cloud only stores SHA-256 hashes of secrets, codes, and tokens.
 
 ## Developer terms
 
-Registering an app requires accepting the [NOALBS Cloud Terms of Service](https://noalbs.com/terms).
+Registering an app requires accepting the [NOALBS Cloud Developer Terms](https://noalbs.com/developer-terms).
 Staff may disable an app that violates the terms or abuses the API, which immediately invalidates
 all tokens issued to that app.
