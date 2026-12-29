@@ -75,7 +75,7 @@ Redirect the user's browser to `https://noalbs.com/oauth/authorize` with these q
 | --- | --- | --- |
 | `response_type` | Yes | `code` |
 | `client_id` | Yes | Your app's `noalbs_app_...` identifier. |
-| `redirect_uri` | Yes | A registered `https://` URI (exact match) or `http://127.0.0.1:<port>...` matching a registered loopback URI. |
+| `redirect_uri` | Yes | A registered `https://` URI (exact match) or an `http://127.0.0.1:<port>...` / `http://[::1]:<port>...` URI matching a registered loopback URI. |
 | `scope` | Yes | Space-separated list of [v1 scopes](/developers/scopes/). |
 | `code_challenge` | Yes | 43-character `S256` PKCE challenge. |
 | `code_challenge_method` | Yes | `S256` (`plain` is not supported). |
@@ -99,9 +99,15 @@ switchers, and approves or denies the request:
 
 - **Approved**: redirected to `<redirect_uri>?code=noalbs_ac_...&state=...`
 - **Denied**: redirected to `<redirect_uri>?error=access_denied&state=...`
+- **Other authorization errors** (when `client_id` and `redirect_uri` are valid): redirected to
+  `<redirect_uri>?error=...&error_description=...&state=...`. Your callback handler should handle
+  `access_denied`, `invalid_request` (missing `response_type`/`scope` or missing/invalid `S256` PKCE
+  challenge), `unsupported_response_type`, and `invalid_scope`. If `client_id` or `redirect_uri` is
+  invalid, NOALBS Cloud shows an error page directly and does **not** redirect.
 
 Always verify that the returned `state` matches the one you generated. Authorization codes are
-**single-use** and expire after **60 seconds**.
+**single-use** and expire after **60 seconds**. Reusing an authorization code fails with
+`400 invalid_grant` and **revokes the tokens issued from its first use** (RFC 6749 §4.1.2).
 
 ## Step 3: Exchange the code for tokens
 
@@ -136,9 +142,10 @@ Response (`200 OK`):
 
 ### Desktop or CLI app (public client, loopback redirect)
 
-Register `http://127.0.0.1/callback` on a **Public** app. At runtime, bind an ephemeral port on
-`127.0.0.1`, open the browser to `/oauth/authorize` with `redirect_uri=http://127.0.0.1:<port>/callback`,
-and exchange the code using that exact same `redirect_uri` (with no `client_secret`):
+Register `http://127.0.0.1/callback` (or `http://[::1]/callback` for IPv6) on a **Public** app. At
+runtime, bind an ephemeral port on `127.0.0.1` (or `[::1]`), open the browser to `/oauth/authorize`
+with `redirect_uri=http://127.0.0.1:<port>/callback`, and exchange the code using that exact same
+`redirect_uri` (with no `client_secret`):
 
 ```js
 import http from "node:http";

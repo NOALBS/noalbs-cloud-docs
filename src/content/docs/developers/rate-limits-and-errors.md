@@ -52,12 +52,26 @@ Follows RFC 6749:
 | --- | --- | --- |
 | `400` | `invalid_request` | Missing required parameter, malformed form/JSON body, or both Basic and body client credentials sent at once. |
 | `400` / `401` | `invalid_client` | Unknown `client_id`, wrong `client_secret`, `client_secret` sent for a public client, or disabled app. Returns `401` with `WWW-Authenticate: Basic realm="OAuth"` when HTTP Basic auth was used; `400` otherwise. |
-| `400` | `invalid_grant` | Authorization code expired (> 60 s), already used, mismatched `redirect_uri` or PKCE `code_verifier`; or refresh token expired/revoked/reused after rotation; or authorizing user lost access. |
+| `400` | `invalid_grant` | Authorization code expired (> 60 s), already used (reusing a code also revokes the tokens issued from its first use), or mismatched `redirect_uri` or PKCE `code_verifier`; or refresh token expired/revoked/reused after rotation; or authorizing user lost access. |
 | `400` | `invalid_scope` | Unknown scope name, or `scope` on a refresh request did not match the grant's exact scopes (narrower or broader). |
 | `400` | `unsupported_grant_type` | `grant_type` is not `authorization_code` or `refresh_token`. |
 | `401` | `invalid_token` | On `/api/oauth/validate`: missing, malformed, expired, or revoked bearer token, disabled app, or no effective scopes left. Includes `WWW-Authenticate: Bearer error="invalid_token"`. |
-| `429` | `temporarily_unavailable` | Token endpoint rate limit exceeded. Wait `Retry-After` seconds before retrying. |
+| `429` | `slow_down` | Token endpoint rate limit exceeded. Wait `Retry-After` seconds before retrying. |
 | `500` | `server_error` | Unexpected server error. |
+
+### Authorization callback errors (`/oauth/authorize`)
+
+When `client_id` and `redirect_uri` are valid, authorization errors redirect back to your app's
+`redirect_uri` with `?error=...&error_description=...&state=...` (or `?error=access_denied&state=...`
+when the user denies consent). If `client_id` or `redirect_uri` is invalid, NOALBS Cloud shows an
+error page without redirecting.
+
+| `error` | Meaning |
+| --- | --- |
+| `access_denied` | The user denied the authorization request on the consent screen. |
+| `invalid_request` | Missing `response_type` or `scope`, or missing/invalid `S256` PKCE `code_challenge` / `code_challenge_method`. |
+| `unsupported_response_type` | `response_type` is not `code`. |
+| `invalid_scope` | Unknown scope name or empty scope list. |
 
 ### Public API endpoints (`/api/v1/*`)
 

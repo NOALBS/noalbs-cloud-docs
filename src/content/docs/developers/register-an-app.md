@@ -39,18 +39,19 @@ Every `redirect_uri` registered on an app must satisfy all of these rules:
 - No userinfo (`@`) in the authority and no `#fragment`.
 - Scheme must be either:
   - **`https://`** with a host — matched **verbatim** during authorization and token exchange.
-  - **`http://127.0.0.1`** (with or without a port) — for desktop and CLI loopback callbacks.
+  - **`http://127.0.0.1`** or **`http://[::1]`** (with or without a port) — for desktop and CLI loopback callbacks.
 
 ### Loopback redirects for desktop and CLI apps
 
-For `http://127.0.0.1`, NOALBS Cloud ignores the port when matching against your registered redirect
-URI, while requiring the path and query string to match. Register `http://127.0.0.1/callback` once,
-then bind an ephemeral local port at runtime (for example `http://127.0.0.1:43821/callback`) and
-pass that exact URI to both `/oauth/authorize` and `/api/oauth/token`.
+For `http://127.0.0.1` and `http://[::1]`, NOALBS Cloud ignores the port when matching against your
+registered redirect URI, while requiring the host, path, and query string to match. Register
+`http://127.0.0.1/callback` (or `http://[::1]/callback`) once, then bind an ephemeral local port at
+runtime (for example `http://127.0.0.1:43821/callback`) and pass that exact URI to both
+`/oauth/authorize` and `/api/oauth/token`.
 
 :::caution
-Only `http://127.0.0.1` is accepted for HTTP loopback redirects. `http://localhost` and
-`http://[::1]` are rejected.
+Only `http://127.0.0.1` and `http://[::1]` are accepted for HTTP loopback redirects.
+`http://localhost` is rejected.
 :::
 
 ## App status and moderation
