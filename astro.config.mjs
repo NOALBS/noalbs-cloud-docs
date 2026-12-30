@@ -76,6 +76,7 @@ export default defineConfig({
           label: "Developers",
           items: [
             "developers/overview",
+            "developers/javascript-sdk",
             "developers/register-an-app",
             "developers/getting-tokens",
             "developers/tokens",

@@ -7,6 +7,9 @@ Access tokens expire after **4 hours** (`expires_in: 14400`). Use the refresh to
 `/api/oauth/token` to obtain a new access token without sending the user through the consent screen
 again.
 
+The [JavaScript SDK's `Session`](/developers/javascript-sdk/#sign-in) refreshes access tokens
+when needed and saves the rotated refresh token for public apps.
+
 ## Refreshing an access token
 
 Send a `POST` request to `https://noalbs.com/api/oauth/token` with `grant_type=refresh_token`
