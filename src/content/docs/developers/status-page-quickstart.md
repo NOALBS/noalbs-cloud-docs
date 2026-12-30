@@ -12,17 +12,31 @@ stream keys, and control actions remain completely unreachable.
 
 ## 1. Register an app
 
-In NOALBS Cloud, register a **Confidential** app (for a backend status service) or a **Public** app
-(for a local monitoring script using `http://127.0.0.1/callback`):
+In NOALBS Cloud, [register an app](/developers/register-an-app/). Choose **Public** for a browser,
+desktop, or CLI app, or **Confidential** for a backend status service that keeps its client secret
+and tokens on the server.
 
 - Name: e.g. `Stream Status Monitor`
-- Redirect URI: `https://status.example.com/oauth/callback` (or `http://127.0.0.1/callback` for a CLI)
+- Redirect URI: your exact callback URL, e.g. `https://status.example.com/callback`
+  (or `http://127.0.0.1/callback` for a CLI).
 - Accept the [Developer Terms](https://noalbs.com/developer-terms).
 
 Note your `client_id` (`noalbs_app_...`) and, for a confidential app, `client_secret`
-(`noalbs_cs_...`).
+(`noalbs_cs_...`). Never put a client secret in a browser, desktop, or CLI app.
 
 ## 2. Authorize with `switchers:read`
+
+In JavaScript or TypeScript, install the SDK:
+
+```sh
+npm install @noalbs/cloud-sdk
+```
+
+Follow [Sign in with the SDK](/developers/javascript-sdk/#sign-in) to create a signed-in `Session`
+with `switchers:read`. For a complete app, start with the
+[runnable browser example](https://github.com/NOALBS/noalbs-cloud-js-sdk/tree/main/examples/browser).
+
+### Using HTTP directly
 
 Send the workspace owner, admin, or operator to `/oauth/authorize` with PKCE (`S256`) and
 `scope=switchers:read`:
@@ -31,7 +45,7 @@ Send the workspace owner, admin, or operator to `/oauth/authorize` with PKCE (`S
 https://noalbs.com/oauth/authorize
   ?response_type=code
   &client_id=noalbs_app_...
-  &redirect_uri=https%3A%2F%2Fstatus.example.com%2Foauth%2Fcallback
+  &redirect_uri=https%3A%2F%2Fstatus.example.com%2Fcallback
   &scope=switchers%3Aread
   &state=<random-state>
   &code_challenge=<s256-challenge>
@@ -44,6 +58,11 @@ the single switcher they want to monitor. Exchange the returned `code` at
 [Getting tokens](/developers/getting-tokens/)).
 
 ## 3. Discover the authorized workspace and switchers
+
+With the SDK, get the `workspace_id` from `session.grant()` and list the switchers with `api.get`,
+as shown in step 4. Choose the switcher you want to monitor from that list.
+
+### Using HTTP directly
 
 Call `GET /api/oauth/validate` to get the `workspace_id` tied to the token, then list the switchers
 covered by the grant:
@@ -63,110 +82,55 @@ curl "https://noalbs.com/api/v1/workspaces/$WORKSPACE_ID/switchers" \
 
 ## 4. Stream live status and bitrate
 
-Connect to the switcher's SSE feed to receive instant `status` and 1-second `stats` updates without
-burning your rate limit on polling:
+Use the signed-in `session` from step 2 and call `api.live` to get status changes and 1-second
+stats without polling. This example watches the first switcher in the grant:
 
-```js
-// Minimal Node 22+ status monitor using a confidential client.
-// Set CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN, WORKSPACE_ID, SWITCHER_ID in env.
+```ts
+import { NoalbsClient } from "@noalbs/cloud-sdk";
 
-let accessToken = null;
+const api = new NoalbsClient({ session });
+const { workspace_id } = await session.grant();
+const [switcher] = await api.get("/workspaces/{workspace_id}/switchers", { path: { workspace_id } });
 
-async function refreshAccessToken() {
-  const res = await fetch("https://noalbs.com/api/oauth/token", {
-    method: "POST",
-    headers: {
-      Authorization: `Basic ${Buffer.from(`${process.env.CLIENT_ID}:${process.env.CLIENT_SECRET}`).toString("base64")}`,
-      "Content-Type": "application/x-www-form-urlencoded",
-    },
-    body: new URLSearchParams({
-      grant_type: "refresh_token",
-      refresh_token: process.env.REFRESH_TOKEN,
-    }),
-  });
-  if (!res.ok) throw new Error(`Token refresh failed: HTTP ${res.status}`);
-  const body = await res.json();
-  accessToken = body.access_token;
-  return accessToken;
-}
-
-async function watchSwitcher() {
-  while (true) {
-    if (!accessToken) await refreshAccessToken();
-
-    const url =
-      `https://noalbs.com/api/v1/workspaces/${process.env.WORKSPACE_ID}` +
-      `/switchers/${process.env.SWITCHER_ID}/live`;
-
-    const res = await fetch(url, {
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        Accept: "text/event-stream",
-      },
-    });
-
-    if (res.status === 401) {
-      accessToken = null;
-      continue;
-    }
-    if (!res.ok || !res.body) {
-      throw new Error(`SSE error: HTTP ${res.status}`);
-    }
-
-    const reader = res.body.pipeThrough(new TextDecoderStream()).getReader();
-    let buffer = "";
-
-    while (true) {
-      const { value, done } = await reader.read();
-      if (done) break;
-      buffer += value;
-
-      let idx;
-      while ((idx = buffer.indexOf("\n\n")) !== -1) {
-        const frame = buffer.slice(0, idx);
-        buffer = buffer.slice(idx + 2);
-
-        let event = "message";
-        const data = [];
-        for (const line of frame.split("\n")) {
-          if (line.startsWith("event:")) event = line.slice(6).trim();
-          else if (line.startsWith("data:")) data.push(line.slice(5).trim());
-        }
-        if (data.length === 0) continue;
-
-        const payload = JSON.parse(data.join("\n"));
-        if (event === "status") {
-          if (payload === null) {
-            console.log("[status] no status reported (disconnected)");
-          } else {
-            console.log(
-              `[status] state=${payload.state} obs=${payload.obs_connected} ` +
-                `streaming=${payload.streaming} scene=${payload.current_scene?.name ?? "none"}`
-            );
-          }
-        } else if (event === "stats") {
-          const summary = payload.servers
-            .map((s) => `${s.server_id.slice(0, 8)}:${s.bitrate}kbps(${s.state})`)
-            .join(" ");
-          console.log(`[stats] ${payload.at} ${summary}`);
+if (!switcher) {
+  console.log("This grant covers no switchers.");
+} else {
+  const feed = api.live({ workspace_id, switcher_id: switcher.id }, {
+    onEvent(event) {
+      if (event.type === "status") console.log(event.data?.streaming ?? "No status");
+      if (event.type === "stats") {
+        for (const server of event.data.servers) {
+          console.log(`${server.server_id}: ${server.bitrate} kbps`);
         }
       }
-    }
-
-    // Stream closed (e.g. server restart or revoked access): refresh and reconnect.
-    accessToken = null;
-  }
+    },
+    onClose(error) {
+      if (error) console.error("Live feed stopped", error);
+    },
+  });
+  // Keep the feed so you can call feed.close() when you stop monitoring.
 }
-
-watchSwitcher().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
 ```
 
-If you use a **public** client instead of a confidential client, remember to store the new
-`refresh_token` returned on every refresh (see
-[Refreshing, validating, and revoking](/developers/tokens/#public-client-rotation)).
+The SDK reconnects and refreshes the access token when needed. See
+[Follow live feeds](/developers/javascript-sdk/#follow-live-feeds) for handling sign-out.
+
+### Using HTTP directly
+
+Open the switcher's Server-Sent Events (SSE) endpoint with a bearer header. Never put the access
+token in the URL or query string.
+
+```bash
+curl -N "https://noalbs.com/api/v1/workspaces/$WORKSPACE_ID/switchers/$SWITCHER_ID/live" \
+  -H "Authorization: Bearer $ACCESS_TOKEN" \
+  -H "Accept: text/event-stream"
+```
+
+Read the `status` and `stats` events with an SSE reader that supports custom headers. See
+[Live events](/developers/live-events/) for payloads and reconnection, and
+[Refreshing an access token](/developers/tokens/#refreshing-an-access-token) for the HTTP refresh
+request. Public clients must save the new refresh token after each refresh; confidential clients
+keep the same one.
 
 ## 5. Optional historical data
 

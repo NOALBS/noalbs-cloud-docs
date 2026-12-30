@@ -8,6 +8,10 @@ Every client — confidential or public — must send a `code_challenge` with
 `code_challenge_method=S256` on `/oauth/authorize` and the matching `code_verifier` on
 `/api/oauth/token`.
 
+In JavaScript or TypeScript, the [JavaScript SDK](/developers/javascript-sdk/#sign-in) generates
+the PKCE challenge, checks the callback state, and exchanges the code. The steps below show the
+flow over HTTP.
+
 ## Discovery metadata
 
 OAuth2 clients and libraries can discover endpoints and supported parameters from the RFC 8414

@@ -3,6 +3,9 @@ title: Rate limits and errors
 description: Token-bucket rate limits, response headers, OAuth2 error codes, and WWW-Authenticate challenges.
 ---
 
+The [JavaScript SDK](/developers/javascript-sdk/#call-the-api) retries rate-limited JSON API calls
+after `Retry-After` (up to twice by default) and surfaces API errors as `NoalbsApiError`.
+
 ## Rate limits
 
 NOALBS Cloud enforces token-bucket rate limits on both the public API and the OAuth2 token

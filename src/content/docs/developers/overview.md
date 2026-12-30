@@ -53,6 +53,8 @@ NOALBS Cloud only stores SHA-256 hashes of secrets, codes, and tokens.
 
 ## Where to go next
 
+- [JavaScript SDK](/developers/javascript-sdk/) — sign in, call the typed API, and follow live feeds
+  from JavaScript or TypeScript.
 - [Registering an app](/developers/register-an-app/) — create a confidential or public OAuth2 app.
 - [Getting tokens](/developers/getting-tokens/) — Authorization Code + PKCE for server, desktop/CLI,
   and browser apps.

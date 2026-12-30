@@ -22,7 +22,13 @@ Each SSE event's `data` field is JSON matching the component schemas in the
 
 SSE endpoints accept the access token **only** in the `Authorization: Bearer <access_token>` header
 — never as a query parameter. Because the browser's built-in `EventSource` API cannot set custom
-request headers, use `fetch()` and read `response.body` as a stream instead.
+request headers, do not use it for these feeds.
+
+In JavaScript or TypeScript, use the [JavaScript SDK](/developers/javascript-sdk/#follow-live-feeds).
+Its `api.live` and `api.audio` use `fetch()` with the bearer header, reconnect when the stream drops,
+and refresh the access token when needed.
+
+If you're reading the stream yourself in JavaScript, use `fetch()` and read `response.body`:
 
 ```js
 async function streamLiveEvents({ workspaceId, switcherId, getAccessToken, onEvent, signal }) {
